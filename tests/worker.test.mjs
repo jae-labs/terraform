@@ -58,6 +58,27 @@ test("successful full download preserves binary bytes without reading ahead", as
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes);
 });
 
+test("canceling a download stops the upstream media stream", async (t) => {
+  const firstChunk = Uint8Array.of(0x10, 0x20, 0x30, 0x40);
+  const cancellations = [];
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(firstChunk);
+    },
+    cancel(reason) {
+      cancellations.push(reason);
+    },
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(body));
+
+  const response = await worker.fetch(new Request("https://media.example.test/file.bin"));
+  const reader = response.body.getReader();
+
+  assert.deepEqual(await reader.read(), { value: firstChunk, done: false });
+  await reader.cancel("download canceled");
+  assert.deepEqual(cancellations, ["download canceled"]);
+});
+
 test("HEAD preserves media metadata without downloading a body", async (t) => {
   const upstream = t.mock.method(globalThis, "fetch", async (request) => {
     assert.equal(request.method, "HEAD");
