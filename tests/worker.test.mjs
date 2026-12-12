@@ -11,7 +11,11 @@ test("media proxy preserves range requests, query, and partial response", async 
   const upstream = t.mock.method(globalThis, "fetch", async () =>
     new Response("partial", {
       status: 206,
-      headers: { "Content-Range": "bytes 0-6/100", "Content-Type": "video/mp4" },
+      headers: {
+        "Content-Range": "bytes 0-6/100",
+        "Content-Type": "video/mp4",
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
     })
   );
   const response = await worker.fetch(new Request("https://media.example.test/v/a%20b.mp4?token=sample", {
@@ -38,6 +42,7 @@ test("successful full download preserves binary bytes without reading ahead", as
       "Content-Type": "application/octet-stream",
       "Content-Length": String(bytes.length),
       ETag: '"media-v1"',
+      "Cache-Control": "public, max-age=31536000, immutable",
     },
   });
   t.mock.method(globalThis, "fetch", async () => upstream);
