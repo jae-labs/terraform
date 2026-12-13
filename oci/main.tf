@@ -1,11 +1,11 @@
 data "oci_objectstorage_namespace" "main" {
-  compartment_id = var.OCI_COMPARTMENT_OCID
+  compartment_id = var.oci_compartment_ocid
 }
 
 resource "oci_objectstorage_bucket" "media" {
   for_each = local.object_storage_buckets
 
-  compartment_id = var.OCI_COMPARTMENT_OCID
+  compartment_id = var.oci_compartment_ocid
   name           = each.value.name
   namespace      = data.oci_objectstorage_namespace.main.namespace
   access_type    = each.value.access_type
