@@ -130,7 +130,8 @@ Each provider root declares its Terraform and provider constraints in `terraform
   - Honeycomb: `HONEYCOMB_API_KEY`
   - Supabase: `SUPABASE_ACCESS_TOKEN`
   - LaunchDarkly: `LAUNCHDARKLY_ACCESS_TOKEN`
-- OCI stack inputs: `TF_VAR_OCI_AVAILABILITY_DOMAIN`, `TF_VAR_OCI_COMPARTMENT_OCID`, `TF_VAR_OCI_SSH_AUTHORIZED_KEYS`, `TF_VAR_SSH_INGRESS_CIDR`, `TF_VAR_TAILSCALE_AUTH_KEY`
+- OCI stack inputs: `TF_VAR_oci_availability_domain`, `TF_VAR_oci_compartment_ocid`, `TF_VAR_oci_ssh_authorized_keys`, `TF_VAR_ssh_ingress_cidr`, `TF_VAR_tailscale_auth_key`
+  (case-sensitive for Terraform CLI). For local or Doppler-backed runs, export these names to Terraform. The GitHub Actions secret names remain uppercase and the reusable workflows map them to the CLI names.
 
 Install local Git hooks:
 
