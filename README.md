@@ -130,7 +130,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
   - Honeycomb: `HONEYCOMB_API_KEY`
   - Supabase: `SUPABASE_ACCESS_TOKEN`
   - LaunchDarkly: `LAUNCHDARKLY_ACCESS_TOKEN`
-- OCI stack inputs: `TF_VAR_compartment_id`, `TF_VAR_availability_domain`, `TF_VAR_ssh_authorized_keys`, `TF_VAR_ssh_ingress_cidr`
+- OCI stack inputs: `TF_VAR_OCI_AVAILABILITY_DOMAIN`, `TF_VAR_OCI_COMPARTMENT_OCID`, `TF_VAR_OCI_SSH_AUTHORIZED_KEYS`, `TF_VAR_SSH_INGRESS_CIDR`, `TF_VAR_TAILSCALE_AUTH_KEY`
 
 Install local Git hooks:
 
