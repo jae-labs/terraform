@@ -7,6 +7,21 @@ const { default: worker } = await import(
   `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
 );
 
+test("upstream failure interrupts a partial download", { timeout: 5000 }, async (t) => {
+  let controller;
+  const stream = new ReadableStream({ start(c) { controller = c; } });
+  t.mock.method(globalThis, "fetch", async () => new Response(stream));
+  const response = await worker.fetch(new Request("https://media.example.test/file.bin"));
+  const reader = response.body.getReader();
+  const first = reader.read();
+  controller.enqueue(Uint8Array.of(0, 128, 255));
+  assert.deepEqual((await first).value, Uint8Array.of(0, 128, 255));
+  const next = reader.read();
+  const failure = new Error("synthetic upstream failure");
+  controller.error(failure);
+  await assert.rejects(next, (error) => error === failure);
+});
+
 test("media proxy preserves range requests, query, and partial response", async (t) => {
   const upstream = t.mock.method(globalThis, "fetch", async () =>
     new Response("partial", {
