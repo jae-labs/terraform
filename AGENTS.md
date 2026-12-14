@@ -39,7 +39,7 @@ When adding a new provider root `<provider>/`, follow this checklist end to end:
 
    Verify `.terraform.lock.hcl` contains both `h1:` hashes (macOS and Linux). Missing the `linux_amd64` `h1:` hash causes CI/Spacelift runs to fail with `Error: Required plugins are not installed`.
 3. **Create the Spacelift stack (`terraform-<provider>`)**:
-   - Connect it to `jae-labs/terraform` (`jae-labs-gh`, branch `main`, `projectRoot = "<provider>"`, `autodeploy = true`, `localPreviewEnabled = true`).
+   - Connect it to `jae-labs/terraform` (`GitHub` integration, branch `main`, `projectRoot = "<provider>"`, `autodeploy = true`, `localPreviewEnabled = true`).
    - Enable Spacelift-managed state (and upload any initial `.tfstate` if adopting existing resources).
    - Attach the `doppler-prd` context so `.spacelift/before_init.sh` can fetch the provider token from Doppler (and ensure any new token/variable mappings are present in `.spacelift/before_init.sh`).
 4. **Wire `<provider>` into this repo**:
