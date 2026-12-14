@@ -1,0 +1,176 @@
+---
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      shared-workflows:
+        patterns:
+          - "jae-labs/.github"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/github"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/cloudflare"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/doppler"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/oci"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/sentry"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/tailscale"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/honeycomb"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/supabase"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/launchdarkly"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
