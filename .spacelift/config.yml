@@ -1,0 +1,13 @@
+version: "2"
+
+stack_defaults:
+  before_init:
+    - >-
+      if [ -f .spacelift/before_init.sh ]; then
+        . ./.spacelift/before_init.sh
+      elif [ -f ../.spacelift/before_init.sh ]; then
+        . ../.spacelift/before_init.sh
+      else
+        echo "Missing .spacelift/before_init.sh" >&2
+        exit 1
+      fi

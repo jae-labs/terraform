@@ -7,13 +7,4 @@ terraform {
       version = "~> 9.3"
     }
   }
-
-  backend "remote" {
-    hostname     = "tf.pulumi.com"
-    organization = "luiz1361-gmail-com"
-
-    workspaces {
-      name = "terraform-oci_prod"
-    }
-  }
 }

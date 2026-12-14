@@ -6,20 +6,12 @@
   <a href="https://github.com/jae-labs/terraform/issues"><img src="https://img.shields.io/github/issues/jae-labs/terraform" alt="GitHub issues"></a>
   <a href="https://github.com/jae-labs/terraform/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/terraform" alt="GitHub stars"></a>
   <a href="https://github.com/jae-labs/terraform/network"><img src="https://img.shields.io/github/forks/jae-labs/terraform" alt="GitHub forks"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/github-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/github-provider.yml/badge.svg?branch=main" alt="GitHub Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/cloudflare-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/cloudflare-provider.yml/badge.svg?branch=main" alt="Cloudflare Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/doppler-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/doppler-provider.yml/badge.svg?branch=main" alt="Doppler Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/oci-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/oci-provider.yml/badge.svg?branch=main" alt="OCI Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/sentry-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/sentry-provider.yml/badge.svg?branch=main" alt="Sentry Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/tailscale-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/tailscale-provider.yml/badge.svg?branch=main" alt="Tailscale Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/honeycomb-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/honeycomb-provider.yml/badge.svg?branch=main" alt="Honeycomb Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/supabase-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/supabase-provider.yml/badge.svg?branch=main" alt="Supabase Provider"></a>
-  <a href="https://github.com/jae-labs/terraform/actions/workflows/launchdarkly-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/launchdarkly-provider.yml/badge.svg?branch=main" alt="LaunchDarkly Provider"></a>
+  <a href="https://jae-labs.app.spacelift.io"><img src="https://img.shields.io/badge/Spacelift-7036FF" alt="Spacelift"></a>
   <a href="https://developer.hashicorp.com/terraform"><img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" alt="Terraform"></a>
   <a href="https://buymeacoffee.com/luiz1361"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-orange.svg?logo=buymeacoffee" alt="Buy Me A Coffee"></a>
 </p>
 
-This repository is the source of truth for all `jae-labs` infrastructure as code. It manages GitHub organization config, Cloudflare DNS and Pages, Doppler secrets infrastructure, Honeycomb datasets, LaunchDarkly projects and environments, OCI infrastructure, Sentry organization/project config, Supabase project settings, and Tailscale preferences/ACLs. Changes are split by provider root, validated in CI, and auto-applied on merge to `main`.
+This repository is the source of truth for all `jae-labs` infrastructure as code. It manages GitHub organization config, Cloudflare DNS and Pages, Doppler secrets infrastructure, Honeycomb datasets, LaunchDarkly projects and environments, OCI infrastructure, Sentry organization/project config, Supabase project settings, and Tailscale preferences/ACLs. Changes are split by provider root, validated in GitHub Actions and Spacelift on pull requests, and auto-applied by Spacelift on merge to `main`.
 
 Each provider root declares its Terraform and provider constraints in `terraform.tf` (for example,
 [`github/terraform.tf`](github/terraform.tf)). Resolved provider versions are in that root’s `.terraform.lock.hcl`.
@@ -83,14 +75,13 @@ Each provider root declares its Terraform and provider constraints in `terraform
       </a>
     </td>
     <td align="center" valign="middle" width="110" height="110">
-      <a href="https://www.pulumi.com/">
-        <img src="https://cdn.simpleicons.org/pulumi/8A3391" width="48" height="48" alt="Pulumi" /><br />
-        <sub><b>Pulumi</b></sub>
+      <a href="https://developer.hashicorp.com/terraform">
+        <img src="https://cdn.simpleicons.org/terraform/844FBA" width="48" height="48" alt="Terraform" /><br />
+        <sub><b>Terraform</b></sub>
       </a>
     </td>
   </tr>
 </table>
-
 
 ## What this repo manages
 
@@ -108,30 +99,29 @@ Each provider root declares its Terraform and provider constraints in `terraform
 
 ## How it works
 
-- Each provider root has isolated Terraform state in a Pulumi Cloud stack.
+- Each provider root has its own Spacelift stack (`terraform-<provider>`) with Spacelift-managed Terraform state.
 - All domains (`github/`, `cloudflare/`, `doppler/`, `honeycomb/`, `launchdarkly/`, `oci/`, `sentry/`, `supabase/`, and `tailscale/`) are flat and self-contained Terraform roots.
-- GitHub Actions runs format, lint, and validation checks on pull requests.
-- Merges to `main` trigger path-filtered applies for only the affected provider root.
-
+- GitHub Actions runs format, lint, validation, and offline Worker tests on pull requests.
+- Spacelift runs proposed plans on pull requests and auto-applies affected stacks on merge to `main`.
+- Runtime credentials and Terraform `1.15.5` are injected by [`.spacelift/config.yml`](.spacelift/config.yml) and [`.spacelift/before_init.sh`](.spacelift/before_init.sh) using `DOPPLER_TOKEN` from the `doppler-prd` Spacelift context.
 
 ## Quick Start
 
 ### Prerequisites
 
-- [Doppler CLI](https://docs.doppler.com/docs/install-cli) for secrets injection
-- `TF_TOKEN_TF_PULUMI_COM` containing a Pulumi Cloud access token, available locally through Doppler and synced to GitHub Actions
-- Provider credentials (injected via Doppler for local development):
-  - GitHub: `GITHUB_TOKEN`. An explicit Terraform input can override it with `TF_VAR_github_pat`; existing callers can still use `TF_VAR_GH_PAT`.
-  - Cloudflare: `CLOUDFLARE_API_TOKEN`
+- [`spacectl`](https://github.com/spacelift-io/spacectl) authenticated to `https://jae-labs.app.spacelift.io` for running local previews against Spacelift-managed state
+- [Doppler CLI](https://docs.doppler.com/docs/install-cli) (optional for offline checks or inspecting secrets)
+- `DOPPLER_TOKEN` configured in the `doppler-prd` Spacelift context so Spacelift runs can fetch provider credentials from Doppler:
+  - GitHub: `GH_TOKEN` (mapped to `GITHUB_TOKEN`)
+  - Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
   - Doppler: `DOPPLER_TOKEN`
-  - OCI: `OCI_TENANCY_OCID`, `OCI_USER_OCID`, `OCI_FINGERPRINT`, `OCI_REGION`, `OCI_PRIVATE_KEY_PATH`
+  - OCI: `OCI_TENANCY_OCID`, `OCI_USER_OCID`, `OCI_FINGERPRINT`, `OCI_REGION`, `OCI_PRIVATE_KEY` (written to `/tmp/oci_private_key.pem` as `OCI_PRIVATE_KEY_PATH`)
   - Sentry: `SENTRY_AUTH_TOKEN`
   - Tailscale: `TAILSCALE_API_KEY`
   - Honeycomb: `HONEYCOMB_API_KEY`
   - Supabase: `SUPABASE_ACCESS_TOKEN`
   - LaunchDarkly: `LAUNCHDARKLY_ACCESS_TOKEN`
-- OCI stack inputs: `TF_VAR_oci_availability_domain`, `TF_VAR_oci_compartment_ocid`, `TF_VAR_oci_ssh_authorized_keys`, `TF_VAR_ssh_ingress_cidr`, `TF_VAR_tailscale_auth_key`
-  (case-sensitive for Terraform CLI). For local or Doppler-backed runs, export these names to Terraform. The GitHub Actions secret names remain uppercase and the reusable workflows map them to the CLI names.
+- OCI stack inputs in Doppler: `TF_VAR_OCI_AVAILABILITY_DOMAIN`, `TF_VAR_OCI_COMPARTMENT_OCID`, `TF_VAR_OCI_SSH_AUTHORIZED_KEYS`, `TF_VAR_SSH_INGRESS_CIDR`, `TF_VAR_TAILSCALE_AUTH_KEY` (mapped to lowercase `TF_VAR_*` names by [`.spacelift/before_init.sh`](.spacelift/before_init.sh)).
 
 Install local Git hooks:
 
@@ -139,13 +129,11 @@ Install local Git hooks:
 lefthook install
 ```
 
-Run any provider root locally:
+Preview changes for any provider root against its Spacelift stack locally:
 
 ```bash
 cd github
-doppler run -- terraform init
-doppler run -- terraform plan
-doppler run -- terraform apply
+spacectl stack local-preview
 ```
 
 Swap `github` for `cloudflare`, `doppler`, `honeycomb`, `launchdarkly`, `oci`, `sentry`, `supabase`, or `tailscale` as needed.
