@@ -6,7 +6,7 @@
   <a href="https://github.com/jae-labs/terraform/issues"><img src="https://img.shields.io/github/issues/jae-labs/terraform" alt="GitHub issues"></a>
   <a href="https://github.com/jae-labs/terraform/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/terraform" alt="GitHub stars"></a>
   <a href="https://github.com/jae-labs/terraform/network"><img src="https://img.shields.io/github/forks/jae-labs/terraform" alt="GitHub forks"></a>
-  <a href="https://jae-labs.app.spacelift.io"><img src="https://img.shields.io/badge/Spacelift-7036FF" alt="Spacelift"></a>
+  <a href="https://spacelift.io"><img src="https://img.shields.io/badge/Spacelift-7036FF" alt="Spacelift"></a>
   <a href="https://developer.hashicorp.com/terraform"><img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" alt="Terraform"></a>
   <a href="https://buymeacoffee.com/luiz1361"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-orange.svg?logo=buymeacoffee" alt="Buy Me A Coffee"></a>
 </p>
@@ -75,9 +75,9 @@ Each provider root declares its Terraform and provider constraints in `terraform
       </a>
     </td>
     <td align="center" valign="middle" width="110" height="110">
-      <a href="https://developer.hashicorp.com/terraform">
-        <img src="https://cdn.simpleicons.org/terraform/844FBA" width="48" height="48" alt="Terraform" /><br />
-        <sub><b>Terraform</b></sub>
+      <a href="https://spacelift.io">
+        <img src="https://spacelift.io/favicons/apple-touch-icon.png" width="48" height="48" alt="Spacelift" /><br />
+        <sub><b>Spacelift</b></sub>
       </a>
     </td>
   </tr>
@@ -99,44 +99,18 @@ Each provider root declares its Terraform and provider constraints in `terraform
 
 ## How it works
 
-- Each provider root has its own Spacelift stack (`terraform-<provider>`) with Spacelift-managed Terraform state.
+- Each provider root has isolated Terraform state managed by Spacelift.
 - All domains (`github/`, `cloudflare/`, `doppler/`, `honeycomb/`, `launchdarkly/`, `oci/`, `sentry/`, `supabase/`, and `tailscale/`) are flat and self-contained Terraform roots.
 - GitHub Actions runs format, lint, validation, and offline Worker tests on pull requests.
-- Spacelift runs proposed plans on pull requests and auto-applies affected stacks on merge to `main`.
-- Runtime credentials and Terraform `1.15.5` are injected by [`.spacelift/config.yml`](.spacelift/config.yml) and [`.spacelift/before_init.sh`](.spacelift/before_init.sh) using `DOPPLER_TOKEN` from the `doppler-prd` Spacelift context.
+- Spacelift runs plans on pull requests and auto-applies affected stacks on merge to `main`.
 
 ## Quick Start
-
-### Prerequisites
-
-- [`spacectl`](https://github.com/spacelift-io/spacectl) authenticated to `https://jae-labs.app.spacelift.io` for running local previews against Spacelift-managed state
-- [Doppler CLI](https://docs.doppler.com/docs/install-cli) (optional for offline checks or inspecting secrets)
-- `DOPPLER_TOKEN` configured in the `doppler-prd` Spacelift context so Spacelift runs can fetch provider credentials from Doppler:
-  - GitHub: `GH_TOKEN` (mapped to `GITHUB_TOKEN`)
-  - Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-  - Doppler: `DOPPLER_TOKEN`
-  - OCI: `OCI_TENANCY_OCID`, `OCI_USER_OCID`, `OCI_FINGERPRINT`, `OCI_REGION`, `OCI_PRIVATE_KEY` (written to `/tmp/oci_private_key.pem` as `OCI_PRIVATE_KEY_PATH`)
-  - Sentry: `SENTRY_AUTH_TOKEN`
-  - Tailscale: `TAILSCALE_API_KEY`
-  - Honeycomb: `HONEYCOMB_API_KEY`
-  - Supabase: `SUPABASE_ACCESS_TOKEN`
-  - LaunchDarkly: `LAUNCHDARKLY_ACCESS_TOKEN`
-- OCI stack inputs in Doppler: `TF_VAR_OCI_AVAILABILITY_DOMAIN`, `TF_VAR_OCI_COMPARTMENT_OCID`, `TF_VAR_OCI_SSH_AUTHORIZED_KEYS`, `TF_VAR_SSH_INGRESS_CIDR`, `TF_VAR_TAILSCALE_AUTH_KEY` (mapped to lowercase `TF_VAR_*` names by [`.spacelift/before_init.sh`](.spacelift/before_init.sh)).
 
 Install local Git hooks:
 
 ```bash
 lefthook install
 ```
-
-Preview changes for any provider root against its Spacelift stack locally:
-
-```bash
-cd github
-spacectl stack local-preview
-```
-
-Swap `github` for `cloudflare`, `doppler`, `honeycomb`, `launchdarkly`, `oci`, `sentry`, `supabase`, or `tailscale` as needed.
 
 ## Validation
 
