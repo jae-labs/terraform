@@ -105,10 +105,10 @@ Each provider root declares its Terraform and provider constraints in `terraform
 
 ## Quick Start
 
-Install local Git hooks:
+Edit the target provider root, run local checks, and open a pull request so Spacelift plans the change and auto-applies on merge to `main`:
 
 ```bash
-lefthook install
+make ci
 ```
 
 ## Contributing
