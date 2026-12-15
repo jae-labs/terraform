@@ -184,7 +184,7 @@ locals {
       has_issues           = true
       has_projects         = false
       has_wiki             = false
-      homepage_url         = null
+      homepage_url         = "https://jobpulse.justanother.engineer"
       is_template          = false
       merge_commit_message = "PR_TITLE"
       merge_commit_title   = "MERGE_MESSAGE"
