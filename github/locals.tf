@@ -587,7 +587,7 @@ locals {
       allow_rebase_merge  = true
       allow_squash_merge  = true
       allow_update_branch = false
-      archived            = false
+      archived            = true
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
