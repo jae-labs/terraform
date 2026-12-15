@@ -184,7 +184,7 @@ locals {
       has_issues           = true
       has_projects         = false
       has_wiki             = false
-      homepage_url         = null
+      homepage_url         = "https://jobpulse.justanother.engineer"
       is_template          = false
       merge_commit_message = "PR_TITLE"
       merge_commit_title   = "MERGE_MESSAGE"
@@ -487,53 +487,6 @@ locals {
       vulnerability_alerts        = true
       web_commit_signoff_required = false
     },
-    "template" = {
-      allow_auto_merge    = true
-      allow_merge_commit  = true
-      allow_rebase_merge  = true
-      allow_squash_merge  = true
-      allow_update_branch = false
-      archived            = false
-      branch_protection = {
-        enforce_admins                  = true
-        required_reviews                = 0
-        require_conversation_resolution = false
-        required_status_checks          = local.required_ci_checks
-      }
-      default_branch              = "main"
-      delete_branch_on_merge      = true
-      dependabot_security_updates = true
-      description                 = "GitHub Repository Template."
-      environments = {
-        "development" = {}
-        "production" = {
-          deployment_branch_policy = {
-            protected_branches     = true
-            custom_branch_policies = false
-          }
-        }
-      }
-      has_discussions      = false
-      has_issues           = true
-      has_projects         = false
-      has_wiki             = false
-      homepage_url         = null
-      is_template          = true
-      merge_commit_message = "PR_TITLE"
-      merge_commit_title   = "MERGE_MESSAGE"
-      pages                = null
-      security_and_analysis = {
-        secret_scanning                 = { status = "enabled" }
-        secret_scanning_push_protection = { status = "enabled" }
-      }
-      squash_merge_commit_message = "COMMIT_MESSAGES"
-      squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
-      team_access                 = { "Maintainers" = "admin" }
-      topics                      = ["template", "bootstrap", "github-template", "repository-template"]
-      visibility                  = "public"
-      vulnerability_alerts        = true
-      web_commit_signoff_required = false
-    }
     "repo-sentinel" = {
       allow_auto_merge    = true
       allow_merge_commit  = true
@@ -577,53 +530,6 @@ locals {
       squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
       team_access                 = { "Maintainers" = "admin" }
       topics                      = ["security", "security-scanning", "github-actions"]
-      visibility                  = "public"
-      vulnerability_alerts        = true
-      web_commit_signoff_required = false
-    }
-    "skills" = {
-      allow_auto_merge    = true
-      allow_merge_commit  = true
-      allow_rebase_merge  = true
-      allow_squash_merge  = true
-      allow_update_branch = false
-      archived            = false
-      branch_protection = {
-        enforce_admins                  = true
-        required_reviews                = 0
-        require_conversation_resolution = false
-        required_status_checks          = local.required_ci_checks
-      }
-      default_branch              = "main"
-      delete_branch_on_merge      = true
-      dependabot_security_updates = true
-      description                 = "Agent Skills."
-      environments = {
-        "development" = {}
-        "production" = {
-          deployment_branch_policy = {
-            protected_branches     = true
-            custom_branch_policies = false
-          }
-        }
-      }
-      has_discussions      = false
-      has_issues           = true
-      has_projects         = false
-      has_wiki             = false
-      homepage_url         = null
-      is_template          = false
-      merge_commit_message = "PR_TITLE"
-      merge_commit_title   = "MERGE_MESSAGE"
-      pages                = null
-      security_and_analysis = {
-        secret_scanning                 = { status = "enabled" }
-        secret_scanning_push_protection = { status = "enabled" }
-      }
-      squash_merge_commit_message = "COMMIT_MESSAGES"
-      squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
-      team_access                 = { "Maintainers" = "admin" }
-      topics                      = ["skills", "agent", "agent-skills", "cursor", "antigravity", "claude-code", "opencode", "prompt-engineering", "ai", "codex"]
       visibility                  = "public"
       vulnerability_alerts        = true
       web_commit_signoff_required = false
