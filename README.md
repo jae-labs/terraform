@@ -111,6 +111,10 @@ Edit the target provider root, run local checks, and open a pull request so Spac
 make ci
 ```
 
+## Local checks
+
+Run `make ci` with Terraform, TFLint and the pinned Node version. Use `make lint` for Terraform checks, `make test` for offline Worker tests and `make fmt` to apply formatting. Provider validation and plans run separately.
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/jae-labs/terraform?tab=contributing-ov-file).
