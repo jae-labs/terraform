@@ -76,12 +76,6 @@ Apply these defaults to new code and tests while preserving platform- or API-req
 
 Infrastructure-as-Code repository for `jae-labs`, organized into flat, independent Terraform provider roots (`cloudflare/`, `doppler/`, `github/`, `honeycomb/`, `launchdarkly/`, `oci/`, `sentry/`, `supabase/`, `tailscale/`). Each provider root has its own Spacelift stack with Spacelift-managed state. Pull requests trigger proposed plans in Spacelift, and merges to `main` trigger auto-applies for only the affected provider root.
 
-## Commands
-
-```bash
-make ci                              # Run repo-level CI validation
-```
-
 ## Agent Workflow & Rules
 
 - **Never apply locally**: Plans and applies run in Spacelift on pull requests and merges to `main`. Verify changes locally with `terraform fmt`, `terraform validate`, `tflint`, and `make ci`.
@@ -120,7 +114,7 @@ When adding a new provider root `<provider>/`, follow this checklist end to end:
    - `terraform -chdir=<provider> init -backend=false && terraform -chdir=<provider> validate`
    - `tflint --chdir=<provider> --config="$PWD/.tflint.hcl"`
    - `gitleaks detect --no-git --source <provider> --redact`
-   - Note: `CI Gate` is required on `main`; also inspect the Spacelift PR run summary before merging.
+   - Inspect the Spacelift PR run summary before merging.
 
 ## Testing
 
