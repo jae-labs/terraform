@@ -324,7 +324,7 @@ resource "github_repository_vulnerability_alerts" "repos" {
 resource "github_repository_dependabot_security_updates" "repos" {
   for_each = local.repos
 
-  repository = github_repository.repos[each.key].name
+  repository = github_repository_vulnerability_alerts.repos[each.key].repository
   enabled    = try(each.value.dependabot_security_updates, true)
 }
 
