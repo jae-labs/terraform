@@ -110,7 +110,7 @@ When adding a new provider root `<provider>/`, follow this checklist end to end:
    - Attach the shared runtime credentials context in Spacelift and ensure the new provider credentials are configured there.
 4. **Wire `<provider>` into this repo**:
    - `.github/workflows/ci.yml` (`modules`), and `.github/dependabot.yml` (`/<provider>`).
-   - `README.md`: icon table (**keep the grid balanced** and verify external icon URLs return HTTP 200), "What this repo manages", and Validation loop.
+   - `README.md`: icon table (**keep the grid balanced** and verify external icon URLs return HTTP 200) and "What this repo manages".
    - `AGENTS.md`: provider roots list in Overview.
 5. **Verify locally before opening the PR**:
    - `terraform fmt -check -recursive <provider>`

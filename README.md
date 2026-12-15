@@ -99,8 +99,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
 
 ## How it works
 
-- Each provider root has isolated Terraform state managed by Spacelift.
-- All domains (`github/`, `cloudflare/`, `doppler/`, `honeycomb/`, `launchdarkly/`, `oci/`, `sentry/`, `supabase/`, and `tailscale/`) are flat and self-contained Terraform roots.
+- Each provider root is flat, self-contained, and has isolated Terraform state managed by Spacelift.
 - GitHub Actions runs format, lint, validation, and offline Worker tests on pull requests.
 - Spacelift runs plans on pull requests and auto-applies affected stacks on merge to `main`.
 
@@ -110,20 +109,6 @@ Install local Git hooks:
 
 ```bash
 lefthook install
-```
-
-## Validation
-
-```bash
-terraform fmt -check -recursive .
-tflint --recursive --config=.tflint.hcl
-for root in github cloudflare doppler honeycomb launchdarkly oci sentry supabase tailscale; do
-  (
-    cd "${root}" && \
-    terraform init -backend=false && \
-    terraform validate
-  )
-done
 ```
 
 ## Contributing
