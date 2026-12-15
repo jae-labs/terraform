@@ -112,20 +112,6 @@ Install local Git hooks:
 lefthook install
 ```
 
-## Validation
-
-```bash
-terraform fmt -check -recursive .
-tflint --recursive --config=.tflint.hcl
-for root in github cloudflare doppler honeycomb launchdarkly oci sentry supabase tailscale; do
-  (
-    cd "${root}" && \
-    terraform init -backend=false && \
-    terraform validate
-  )
-done
-```
-
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/jae-labs/terraform?tab=contributing-ov-file).

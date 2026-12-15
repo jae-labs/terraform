@@ -5,6 +5,12 @@ config:
   MD033:
     allowed_elements:
       - a
+      - b
+      - br
       - img
       - p
+      - sub
+      - table
+      - td
+      - tr
   MD041: false

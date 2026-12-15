@@ -4,6 +4,8 @@
 #
 # Terraform version is pinned in .terraform-version (read natively by mise).
 
+glob_matcher: doublestar
+
 pre-commit:
   jobs:
     - name: tf-fmt
