@@ -503,7 +503,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "Security scans for third-party repositories and container images."
+      description                 = "Third-party security scans."
       environments = {
         "development" = {}
         "production" = {
