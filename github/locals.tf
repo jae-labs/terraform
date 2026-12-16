@@ -217,7 +217,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "dotfiles for macOS."
+      description                 = "Personal dotfiles(macOS)."
       environments = {
         "development" = {}
         "production" = {
