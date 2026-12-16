@@ -83,7 +83,13 @@ Each provider root declares its Terraform and provider constraints in `terraform
   </tr>
 </table>
 
-## What this repo manages
+## Stack
+
+- **IaC:** Terraform (`>= 1.5`), TFLint
+- **Execution & State:** Spacelift (per-root remote state, PR plans, auto-apply on `main`)
+- **Edge Runtime:** Cloudflare Workers (tested offline with Node.js)
+
+## Project Structure
 
 | Path | Purpose |
 |---|---|
@@ -96,6 +102,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
 | `honeycomb/` | Honeycomb datasets, derived columns, queries, annotations, and boards |
 | `supabase/` | Supabase project settings (API, Auth, Database, Network, Pooler, Storage) |
 | `launchdarkly/` | LaunchDarkly projects and environments |
+| `tests/` | Offline Node.js contract tests for the Cloudflare media Worker |
 
 ## How it works
 

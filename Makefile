@@ -1,15 +1,20 @@
-.PHONY: ci lint test test-worker fmt
+.DEFAULT_GOAL := help
 
-ci: lint test
+.PHONY: help ci lint test test-worker fmt
 
-lint:
+help: ## Show available targets.
+	@awk 'BEGIN {FS = ":.*##[[:space:]]*"} /^[a-zA-Z0-9_-]+:.*##/ {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+ci: lint test ## Run Terraform checks and Worker tests.
+
+lint: ## Run Terraform format check and TFLint.
 	terraform fmt -check -recursive
 	tflint --recursive --config="$(CURDIR)/.tflint.hcl"
 
-fmt:
+fmt: ## Format Terraform files.
 	terraform fmt -recursive
 
-test: test-worker
+test: test-worker ## Run all local test suites.
 
-test-worker:
+test-worker: ## Run Cloudflare media Worker tests.
 	node --test tests/worker.test.mjs
