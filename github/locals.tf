@@ -170,7 +170,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "jobpulse website source."
+      description                 = "jobpulse.justanother.engineer"
       environments = {
         "development" = {}
         "production" = {
@@ -217,7 +217,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "dotfiles for macOS."
+      description                 = "Personal dotfiles(macOS)."
       environments = {
         "development" = {}
         "production" = {
@@ -311,7 +311,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "justanother.engineer website source."
+      description                 = "justanother.engineer"
       environments = {
         "development" = {}
         "review"      = {}
@@ -456,7 +456,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "Collection of handy utility scripts."
+      description                 = "Helper scripts."
       environments = {
         "development" = {}
         "production" = {
@@ -503,7 +503,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "Security scans for third-party repositories and container images."
+      description                 = "Third-party security scans."
       environments = {
         "development" = {}
         "production" = {
@@ -550,7 +550,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "Miscellaneous tools."
+      description                 = "tools.justanother.engineer"
       environments = {
         "development" = {}
         "production" = {
