@@ -487,6 +487,16 @@ locals {
       vulnerability_alerts        = true
       web_commit_signoff_required = false
     },
+    "railway-clock" = {
+      description = "A railway clock wallpaper for macOS."
+      security_and_analysis = {
+        secret_scanning                 = { status = "enabled" }
+        secret_scanning_push_protection = { status = "enabled" }
+      }
+      team_access = { "Maintainers" = "admin" }
+      topics      = ["macos", "swift", "wallpaper"]
+      visibility  = "public"
+    }
     "repo-sentinel" = {
       allow_auto_merge    = true
       allow_merge_commit  = true
