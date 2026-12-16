@@ -456,7 +456,7 @@ locals {
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
-      description                 = "Collection of handy utility scripts."
+      description                 = "Helper scripts."
       environments = {
         "development" = {}
         "production" = {
