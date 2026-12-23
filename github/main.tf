@@ -161,7 +161,7 @@ resource "github_organization_settings" "org" {
   default_repository_permission                                = local.org_settings.default_repository_permission
   web_commit_signoff_required                                  = local.org_settings.web_commit_signoff_required
   dependabot_alerts_enabled_for_new_repositories               = try(local.org_settings.dependabot_alerts_enabled_for_new_repositories, true)
-  dependabot_security_updates_enabled_for_new_repositories     = try(local.org_settings.dependabot_security_updates_enabled_for_new_repositories, true)
+  dependabot_security_updates_enabled_for_new_repositories     = try(local.org_settings.dependabot_security_updates_enabled_for_new_repositories, false)
   dependency_graph_enabled_for_new_repositories                = try(local.org_settings.dependency_graph_enabled_for_new_repositories, true)
   advanced_security_enabled_for_new_repositories               = try(local.org_settings.advanced_security_enabled_for_new_repositories, false)
   secret_scanning_enabled_for_new_repositories                 = try(local.org_settings.secret_scanning_enabled_for_new_repositories, false)
@@ -325,7 +325,7 @@ resource "github_repository_dependabot_security_updates" "repos" {
   for_each = local.repos
 
   repository = github_repository_vulnerability_alerts.repos[each.key].repository
-  enabled    = try(each.value.dependabot_security_updates, true)
+  enabled    = try(each.value.dependabot_security_updates, false)
 }
 
 resource "github_team_repository" "repos" {

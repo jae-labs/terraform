@@ -23,7 +23,7 @@ locals {
     default_repository_permission                                = "none"
     web_commit_signoff_required                                  = false
     dependabot_alerts_enabled_for_new_repositories               = true
-    dependabot_security_updates_enabled_for_new_repositories     = true
+    dependabot_security_updates_enabled_for_new_repositories     = false
     dependency_graph_enabled_for_new_repositories                = true
     advanced_security_enabled_for_new_repositories               = false
     secret_scanning_enabled_for_new_repositories                 = false
@@ -75,7 +75,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Organization-wide shared GitHub templates for internal use."
       environments = {
         "development" = {}
@@ -122,7 +122,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Terraform for internal use."
       environments = {
         "development" = {}
@@ -169,7 +169,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "jobpulse.justanother.engineer"
       environments = {
         "development" = {}
@@ -216,7 +216,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Personal dotfiles(macOS)."
       environments = {
         "development" = {}
@@ -263,7 +263,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Transform notes into flashcards with local AI. Study offline, stay private, learn smarter—for free!"
       environments = {
         "development" = {}
@@ -310,7 +310,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "justanother.engineer"
       environments = {
         "development" = {}
@@ -361,7 +361,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Playground for internal use."
       environments = {
         "development" = {}
@@ -408,7 +408,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "A Homebrew tap that provides formulae for installing my projects."
       environments = {
         "development" = {}
@@ -455,7 +455,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Helper scripts."
       environments = {
         "development" = {}
@@ -502,7 +502,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Third-party security scans."
       environments = {
         "development" = {}
@@ -549,7 +549,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "tools.justanother.engineer"
       environments = {
         "development" = {}
@@ -596,7 +596,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Home Assistant custom integration for the Eufy Robot Lawn Mower E15 (T2880)."
       environments = {
         "development" = {}
@@ -643,7 +643,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Home Assistant custom integration for the Eufy Omni C20 (T2280) robot vacuum."
       environments = {
         "development" = {}
@@ -690,7 +690,7 @@ locals {
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
-      dependabot_security_updates = true
+      dependabot_security_updates = false
       description                 = "Home Assistant custom integration for the Eufy Smart Scale P2 Pro (T9149)."
       environments = {
         "development" = {}
