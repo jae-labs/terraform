@@ -48,37 +48,8 @@ data "honeycombio_query_specification" "ci_workflow_duration" {
   granularity = 43200
 }
 
-data "honeycombio_query_specification" "ci_workflow_outcome_share" {
-  calculation {
-    op = "COUNT"
-  }
-  filter {
-    column = "ci.signal"
-    op     = "="
-    value  = "workflow"
-  }
-  filter {
-    column = "ci.workflow.result"
-    op     = "exists"
-  }
-  breakdowns = ["ci.workflow.result"]
-  time_range = local.board_time_range
-}
-
-resource "honeycombio_query" "ci_workflow_outcome_share" {
-  dataset    = local.board_dataset
-  query_json = data.honeycombio_query_specification.ci_workflow_outcome_share.json
-
-  depends_on = [honeycombio_dataset.datasets]
-}
-
-resource "honeycombio_query_annotation" "ci_workflow_outcome_share" {
-  dataset     = local.board_dataset
-  query_id    = honeycombio_query.ci_workflow_outcome_share.id
-  name        = "Observed workflow outcome share"
-  description = "Share of emitted workflow events with a result over seven days; cancellations are included. Missing results and missing events are excluded."
-}
-
+# Population proxy: success SLI existence. Equals speed population only while
+# both SLIs share the population in slo_ci.tf; revisit if they diverge.
 data "honeycombio_query_specification" "ci_eligible_count" {
   calculation {
     op = "COUNT"
@@ -93,13 +64,18 @@ data "honeycombio_query_specification" "ci_eligible_count" {
 }
 
 data "honeycombio_query_specification" "ci_slow_workflows" {
+  calculated_field {
+    name       = "elapsed_min"
+    expression = "DIV($ci.workflow.elapsed_ms, 60000)"
+  }
+
   calculation {
     op = "COUNT"
   }
 
   calculation {
     op     = "MAX"
-    column = "ci.workflow.elapsed_ms"
+    column = "elapsed_min"
   }
 
   filter {
@@ -108,11 +84,11 @@ data "honeycombio_query_specification" "ci_slow_workflows" {
     value  = "false"
   }
 
-  breakdowns = ["github.repository", "ci.workflow.name", "ci.workflow.result", "ci.workflow.run_id", "ci.workflow.attempt"]
+  breakdowns = ["github.repository", "ci.workflow.result", "ci.workflow.run_id", "ci.workflow.attempt"]
 
   order {
     op     = "MAX"
-    column = "ci.workflow.elapsed_ms"
+    column = "elapsed_min"
     order  = "descending"
   }
 
@@ -137,7 +113,7 @@ data "honeycombio_query_specification" "ci_workflow_failures" {
     value  = "failure,timed_out"
   }
 
-  breakdowns = ["github.repository", "ci.workflow.name"]
+  breakdowns = ["github.repository"]
   order {
     op    = "COUNT"
     order = "descending"
@@ -188,7 +164,7 @@ data "honeycombio_query_specification" "ci_runner_start_wait" {
     column = "ci.job.created_to_started_ms"
     op     = "exists"
   }
-  breakdowns = ["runner.os", "github.repository", "github.job"]
+  breakdowns = ["github.repository", "github.job", "runner.os"]
   limit      = 100
   time_range = 2419200
 }
@@ -208,6 +184,11 @@ data "honeycombio_query_specification" "ci_macos_duration" {
     op     = "does-not-exist"
   }
   filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
+  }
+  filter {
     column = "runner.os"
     op     = "="
     value  = "macOS"
@@ -224,14 +205,14 @@ locals {
   ci_reliability_queries = {
     outcomes = {
       json        = data.honeycombio_query_specification.ci_workflow_outcomes.json
-      name        = "Observed workflow outcomes"
+      name        = "Observed workflow outcomes (7d)"
       description = "Emitted workflow attempts by result, including cancellations, in 12-hour buckets. Cancellations are excluded from both SLOs. Missing events do not prove health."
       query_style = "combo"
       chart_type  = "stacked"
     }
     duration = {
       json        = data.honeycombio_query_specification.ci_workflow_duration.json
-      name        = "Observed workflow duration distribution (seconds)"
+      name        = "Observed workflow duration distribution, seconds (7d)"
       description = "Heatmap of emitted successful, failed and timed-out workflow attempts with valid elapsed time, the same population as the SLOs. Sparse buckets may be misleading."
       query_style = "graph"
       chart_type  = "default"
@@ -245,35 +226,35 @@ locals {
     }
     slow_workflows = {
       json        = data.honeycombio_query_specification.ci_slow_workflows.json
-      name        = "Observed attempts over ten minutes"
-      description = "SLO-eligible attempts exceeding ten minutes, sorted by elapsed milliseconds. Run ID and attempt identify the source run."
+      name        = "Observed attempts over ten minutes (7d)"
+      description = "SLO-eligible attempts exceeding ten minutes, sorted by elapsed minutes. Source run: https://github.com/<github.repository>/actions/runs/<ci.workflow.run_id>/attempts/<ci.workflow.attempt>"
       query_style = "table"
       chart_type  = "default"
     }
     failures = {
       json        = data.honeycombio_query_specification.ci_workflow_failures.json
-      name        = "Failed or timed-out workflows by repository"
+      name        = "Failed or timed-out workflows by repository (7d)"
       description = "Observed counts, not infrastructure-failure rates. Compare with total attempts before interpreting differences."
-      query_style = "combo"
+      query_style = "graph"
       chart_type  = "cbar"
     }
     volume = {
       json        = data.honeycombio_query_specification.ci_workflow_volume.json
-      name        = "Observed workflow attempts over time"
+      name        = "Observed workflow attempts over time (7d)"
       description = "Emitted workflow events in 12-hour buckets. A quiet period can reflect either low activity or missing telemetry."
       query_style = "graph"
       chart_type  = "tsbar"
     }
     runner_start_wait = {
       json        = data.honeycombio_query_specification.ci_runner_start_wait.json
-      name        = "Job creation to start by runner OS (seconds)"
+      name        = "Job creation to start, seconds (28d)"
       description = "Observed creation-to-start interval with count and P50/P95 by OS, repository and job. A waiting-time proxy, not confirmed runner queue time. Missing values and missing jobs are excluded."
       query_style = "table"
       chart_type  = "default"
     }
     macos_duration = {
       json        = data.honeycombio_query_specification.ci_macos_duration.json
-      name        = "macOS job execution duration (seconds)"
+      name        = "macOS job execution duration, seconds (7d)"
       description = "Emitted macOS job durations, not queue or end-to-end feedback time. OS is inferred from runner labels; sparse buckets can mislead."
       query_style = "graph"
       chart_type  = "default"
@@ -284,7 +265,7 @@ locals {
 locals {
   ci_overview_positions = {
     eligible_count = { x = 8, y = 0, w = 4, h = 4 }
-    outcomes       = { x = 0, y = 5, w = 8, h = 6 }
+    outcomes       = { x = 0, y = 5, w = 12, h = 6 }
     volume         = { x = 0, y = 11, w = 6, h = 6 }
     duration       = { x = 6, y = 11, w = 6, h = 6 }
     failures       = { x = 0, y = 17, w = 6, h = 6 }
@@ -312,7 +293,21 @@ resource "honeycombio_query_annotation" "ci_reliability" {
 }
 
 resource "honeycombio_flexible_board" "ci_reliability" {
-  name        = "CI Reliability"
+  name = "CI Reliability"
+  tags = { area = "ci" }
+
+  preset_filter {
+    column = "github.repository"
+    alias  = "Repository"
+  }
+  preset_filter {
+    column = "branch"
+    alias  = "Branch"
+  }
+  preset_filter {
+    column = "runner.os"
+    alias  = "Runner OS"
+  }
   description = "Overview of observed CI workflow objectives, outcomes and duration. Use CI job diagnostics to investigate jobs and runners."
 
   panel {
@@ -324,7 +319,7 @@ resource "honeycombio_flexible_board" "ci_reliability" {
       height       = 1
     }
     text_panel {
-      content = "One emitted completed CI attempt is one observation. Cancelled attempts are diagnostic only; CI that never starts is excluded. No Events is not evidence of health. [CI job diagnostics](https://ui.honeycomb.io/jae/environments/prod/board/mVArsGbhuzY)"
+      content = "Panels are 7 days unless labelled; SLOs are 28 days. One emitted completed CI attempt is one observation. Cancelled attempts are diagnostic only; CI that never starts is excluded. No Events is not evidence of health. [CI job diagnostics](https://ui.honeycomb.io/${local.honeycomb_team}/environments/${local.honeycomb_environment}/board/${honeycombio_flexible_board.ci_diagnostics.id})"
     }
   }
 
@@ -361,32 +356,14 @@ resource "honeycombio_flexible_board" "ci_reliability" {
 
         visualization_settings {
           chart {
-            chart_index = 0
-            chart_type  = local.ci_reliability_queries[panel.key].chart_type
+            chart_index         = 0
+            chart_type          = local.ci_reliability_queries[panel.key].chart_type
+            use_log_scale       = panel.key == "volume"
+            omit_missing_values = true
           }
         }
       }
     }
   }
 
-  panel {
-    type = "query"
-    position {
-      x_coordinate = 8
-      y_coordinate = 5
-      width        = 4
-      height       = 6
-    }
-    query_panel {
-      query_id            = honeycombio_query.ci_workflow_outcome_share.id
-      query_annotation_id = honeycombio_query_annotation.ci_workflow_outcome_share.id
-      query_style         = "combo"
-      visualization_settings {
-        chart {
-          chart_index = 0
-          chart_type  = "cpie"
-        }
-      }
-    }
-  }
 }
