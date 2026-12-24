@@ -1,8 +1,7 @@
 locals {
   board_dataset = local.datasets["gha-builds"].name
 
-  # Every board query is scoped to root spans (one per GitHub Actions job run)
-  # over the last 7 days.
+  # Board queries default to the last 7 days unless labelled otherwise.
   board_time_range = 604800 # 7 days in seconds
 }
 
@@ -19,6 +18,12 @@ data "honeycombio_query_specification" "job_runs" {
   filter {
     column = "trace.parent_id"
     op     = "does-not-exist"
+  }
+
+  filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
   }
 
   filter {
@@ -42,6 +47,12 @@ data "honeycombio_query_specification" "job_success_rate" {
     }
 
     filter {
+      column = "ci.signal"
+      op     = "!="
+      value  = "workflow"
+    }
+
+    filter {
       column = "job.status"
       op     = "exists"
     }
@@ -54,6 +65,12 @@ data "honeycombio_query_specification" "job_success_rate" {
     filter {
       column = "trace.parent_id"
       op     = "does-not-exist"
+    }
+
+    filter {
+      column = "ci.signal"
+      op     = "!="
+      value  = "workflow"
     }
 
     filter {
@@ -86,6 +103,12 @@ data "honeycombio_query_specification" "failed_jobs_on_main" {
   filter {
     column = "trace.parent_id"
     op     = "does-not-exist"
+  }
+
+  filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
   }
 
   filter {
@@ -127,6 +150,12 @@ data "honeycombio_query_specification" "ci_minutes" {
   }
 
   filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
+  }
+
+  filter {
     column = "job.status"
     op     = "exists"
   }
@@ -147,6 +176,12 @@ data "honeycombio_query_specification" "job_success_rate_over_time" {
     }
 
     filter {
+      column = "ci.signal"
+      op     = "!="
+      value  = "workflow"
+    }
+
+    filter {
       column = "job.status"
       op     = "exists"
     }
@@ -159,6 +194,12 @@ data "honeycombio_query_specification" "job_success_rate_over_time" {
     filter {
       column = "trace.parent_id"
       op     = "does-not-exist"
+    }
+
+    filter {
+      column = "ci.signal"
+      op     = "!="
+      value  = "workflow"
     }
 
     filter {
@@ -182,67 +223,6 @@ data "honeycombio_query_specification" "job_success_rate_over_time" {
   granularity = 43200
 }
 
-# Job Runs by Repository
-data "honeycombio_query_specification" "job_runs_by_repository" {
-  calculation {
-    op = "COUNT"
-  }
-
-  filter {
-    column = "trace.parent_id"
-    op     = "does-not-exist"
-  }
-
-  filter {
-    column = "job.status"
-    op     = "exists"
-  }
-
-  breakdowns = ["github.repository"]
-
-  order {
-    op    = "COUNT"
-    order = "descending"
-  }
-
-  time_range  = local.board_time_range
-  granularity = 43200
-}
-
-# Failed and Cancelled Jobs
-data "honeycombio_query_specification" "failed_and_cancelled_jobs" {
-  calculation {
-    op = "COUNT"
-  }
-
-  filter {
-    column = "trace.parent_id"
-    op     = "does-not-exist"
-  }
-
-  filter {
-    column = "job.status"
-    op     = "exists"
-  }
-
-  filter {
-    column = "job.status"
-    op     = "in"
-    value  = "failure,cancelled"
-  }
-
-  breakdowns = ["github.repository", "github.workflow", "github.job", "branch", "job.status"]
-
-  order {
-    op    = "COUNT"
-    order = "descending"
-  }
-
-  limit       = 50
-  time_range  = local.board_time_range
-  granularity = 7200
-}
-
 # P95 Job Duration by Workflow (s)
 data "honeycombio_query_specification" "p95_duration_by_workflow" {
   calculated_field {
@@ -258,6 +238,12 @@ data "honeycombio_query_specification" "p95_duration_by_workflow" {
   filter {
     column = "trace.parent_id"
     op     = "does-not-exist"
+  }
+
+  filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
   }
 
   filter {
@@ -296,6 +282,12 @@ data "honeycombio_query_specification" "ci_minutes_by_repository_os" {
   }
 
   filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
+  }
+
+  filter {
     column = "job.status"
     op     = "exists"
   }
@@ -318,6 +310,7 @@ data "honeycombio_query_specification" "ci_minutes_by_repository_os" {
 locals {
   job_root_filters = [
     { column = "trace.parent_id", op = "does-not-exist" },
+    { column = "ci.signal", op = "!=", value = "workflow" },
     { column = "job.status", op = "exists" },
   ]
 
@@ -327,7 +320,7 @@ locals {
       { name = "duration_min", expression = "DIV($duration_ms, 60000)" },
     ]
     filters    = local.job_root_filters
-    breakdowns = ["github.repository", "github.workflow", "github.job"]
+    breakdowns = ["github.repository", "github.job"]
     calculations = [
       { op = "COUNT", name = "total" },
       {
@@ -390,16 +383,6 @@ locals {
       name        = "Job Success Rate Over Time (%)"
       description = "Share of job runs that succeeded, in 12-hour buckets."
     }
-    job_runs_by_repository = {
-      json        = data.honeycombio_query_specification.job_runs_by_repository.json
-      name        = "Job Runs by Repository"
-      description = "Job runs in 12-hour buckets, stacked by repository. The table is the legend."
-    }
-    failed_and_cancelled_jobs = {
-      json        = data.honeycombio_query_specification.failed_and_cancelled_jobs.json
-      name        = "Failed and Cancelled Jobs"
-      description = "Job runs where job.status is failure or cancelled, over time and by repository, workflow, job, branch, and status."
-    }
     pipeline_scorecard = {
       json        = local.pipeline_scorecard_query
       name        = "Pipeline Scorecard"
@@ -436,12 +419,6 @@ resource "honeycombio_query_annotation" "board" {
   description = each.value.description
 }
 
-# -----------------------------------------------------------------------------
-# Adopt objects created in the Honeycomb UI.
-# Safe to delete once applied.
-# -----------------------------------------------------------------------------
-
-# Static blocks: CI runs Terraform 1.5, which lacks for_each on import.
 # Diagnostic tables for gha-builds. The unit is an emitted job root, not a workflow.
 # These queries support the CI job diagnostics board.
 data "honeycombio_query_specification" "ci_job_latency" {
@@ -455,11 +432,13 @@ data "honeycombio_query_specification" "ci_job_latency" {
   }
 
   calculation {
+    name   = "p50_s"
     op     = "P50"
     column = "job_seconds"
   }
 
   calculation {
+    name   = "p95_s"
     op     = "P95"
     column = "job_seconds"
   }
@@ -487,7 +466,7 @@ data "honeycombio_query_specification" "ci_job_latency" {
     value  = "0"
   }
 
-  breakdowns = ["github.repository", "github.workflow", "github.job", "runner.os"]
+  breakdowns = ["github.repository", "github.job", "runner.os"]
 
   # A triage floor, not an assertion of statistical confidence.
   having {
@@ -533,7 +512,7 @@ data "honeycombio_query_specification" "ci_job_non_success" {
     value  = "success"
   }
 
-  breakdowns = ["github.repository", "github.workflow", "github.job", "job.status", "runner.os"]
+  breakdowns = ["github.repository", "github.job", "job.status", "runner.os"]
 
   order {
     op    = "COUNT"
@@ -642,6 +621,19 @@ resource "honeycombio_flexible_board" "ci_diagnostics" {
   description = "Investigate observed CI job outcomes, duration, runner OS and creation-to-start waiting, with links to source runs."
   tags        = { area = "ci" }
 
+  preset_filter {
+    column = "github.repository"
+    alias  = "Repository"
+  }
+  preset_filter {
+    column = "branch"
+    alias  = "Branch"
+  }
+  preset_filter {
+    column = "runner.os"
+    alias  = "Runner OS"
+  }
+
   dynamic "panel" {
     for_each = local.ci_diagnostics
 
@@ -699,9 +691,7 @@ resource "honeycombio_flexible_board" "ci_diagnostics" {
       job_success_rate            = { x = 3, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
       failed_jobs_on_main         = { x = 6, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
       ci_minutes                  = { x = 9, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
-      job_runs_by_repository      = { x = 0, y = 52, w = 6, h = 8, style = "combo", chart = "stacked" }
       p95_duration_by_workflow    = { x = 6, y = 52, w = 6, h = 8, style = "combo", chart = "line" }
-      failed_and_cancelled_jobs   = { x = 0, y = 60, w = 12, h = 8, style = "combo", chart = "stacked" }
     }
     content {
       type = "query"
