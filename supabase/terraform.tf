@@ -4,7 +4,7 @@ terraform {
   required_providers {
     supabase = {
       source  = "supabase/supabase"
-      version = "~> 1.12.0"
+      version = "~> 1.13.0"
     }
   }
 }
