@@ -155,8 +155,8 @@ locals {
         type     = "CNAME"
         name     = "games"
         content  = "switchboard.fra.prisma.build"
-        ttl      = 300
-        proxied  = false
+        ttl      = 1
+        proxied  = true
         comment  = null
         priority = null
       }
