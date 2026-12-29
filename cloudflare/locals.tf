@@ -142,6 +142,15 @@ locals {
         comment  = null
         priority = null
       }
+      "games-prisma-verification" = {
+        type     = "TXT"
+        name     = "_prisma-verification.games"
+        content  = "prisma-verification=cbf816b072de858f317b81164fe62026f08615994e524553ab0455b1a5e2dbd1"
+        ttl      = 300
+        proxied  = false
+        comment  = "Prisma Compute domain ownership verification"
+        priority = null
+      }
       "games-cname" = {
         type     = "CNAME"
         name     = "games"
