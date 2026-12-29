@@ -142,6 +142,15 @@ locals {
         comment  = null
         priority = null
       }
+      "games-cname" = {
+        type     = "CNAME"
+        name     = "games"
+        content  = "switchboard.fra.prisma.build"
+        ttl      = 300
+        proxied  = false
+        comment  = null
+        priority = null
+      }
       "tools-cname" = {
         type     = "CNAME"
         name     = "tools"
